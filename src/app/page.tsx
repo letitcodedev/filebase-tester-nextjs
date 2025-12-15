@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
+
+const STORAGE_KEY = "filebase-credentials";
 
 export default function Home() {
   const [accessKey, setAccessKey] = useState("");
@@ -12,6 +14,31 @@ export default function Home() {
     null
   );
   const [error, setError] = useState("");
+
+  // Load saved credentials from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const { accessKey, secretKey, bucketName } = JSON.parse(saved);
+        if (accessKey) setAccessKey(accessKey);
+        if (secretKey) setSecretKey(secretKey);
+        if (bucketName) setBucketName(bucketName);
+      } catch {
+        // Ignore invalid JSON
+      }
+    }
+  }, []);
+
+  // Save credentials to localStorage when they change
+  useEffect(() => {
+    if (accessKey || secretKey || bucketName) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ accessKey, secretKey, bucketName })
+      );
+    }
+  }, [accessKey, secretKey, bucketName]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
